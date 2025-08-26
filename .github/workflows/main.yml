@@ -1,0 +1,40 @@
+name: Publish website to UAT
+on:
+  push:
+    branches:
+      - main
+jobs:
+  ftp-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the code from GitHub repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Step 2: Setup .NET Core SDK
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'  # Change this based on your project version
+      
+      # Step 3: Restore NuGet packages
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # Step 4: Build the project
+      - name: Build project
+        run: dotnet build --configuration Release
+
+      # Step 5: Publish the project to a folder
+      - name: Publish project
+        run: dotnet publish -c Release -o publish
+      
+      # Step 6: Install FTP deploy action to upload the files to the server
+      - name: FTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_REMOTE_DIR }} 

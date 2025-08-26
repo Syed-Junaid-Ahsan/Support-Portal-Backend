@@ -1,0 +1,6 @@
+@TeknolojeSP_HostAddress = http://localhost:5223
+
+GET {{TeknolojeSP_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
